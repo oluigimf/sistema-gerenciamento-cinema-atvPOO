@@ -1,0 +1,11 @@
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Arquivos compilados
+out/
+bin/
+*.class
