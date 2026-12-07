@@ -1,14 +1,21 @@
 package br.com.cinema.app;
 
+import br.com.cinema.modelo.Cliente;
+import br.com.cinema.modelo.ClienteEstudante;
 import br.com.cinema.modelo.Filme;
 import br.com.cinema.modelo.Sala;
+import br.com.cinema.modelo.Sessao;
 import br.com.cinema.servico.Cinema;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class Main {
     private static Scanner scanner = new Scanner(System.in);
     private static Cinema cinema = Cinema.getInstancia();
+    private static DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public static void main(String[] args) {
         int opcao;
@@ -23,11 +30,23 @@ public class Main {
                 case 2:
                     cadastrarSala();
                     break;
+                case 3:
+                    cadastrarSessao();
+                    break;
+                case 4:
+                    cadastrarCliente();
+                    break;
                 case 5:
                     cinema.listarFilmes();
                     break;
                 case 6:
                     cinema.listarSalas();
+                    break;
+                case 7:
+                    cinema.listarSessoes();
+                    break;
+                case 8:
+                    cinema.listarClientes();
                     break;
                 case 0:
                     System.out.println("Encerrando o sistema...");
@@ -101,6 +120,63 @@ public class Main {
         System.out.println("Sala cadastrada com sucesso! Capacidade: " + sala.getCapacidade() + " lugares.");
     }
 
+    private static void cadastrarSessao() {
+        System.out.println("--Cadastro de Sessão--");
+        cinema.listarFilmes();
+        Filme filme = cinema.buscarFilme(lerTexto("Título do filme: "));
+        if (filme == null) {
+            System.out.println("Filme não encontrado.");
+            return;
+        }
+
+        cinema.listarSalas();
+        Sala sala = cinema.buscarSala(lerInteiro("Número da sala: "));
+        if (sala == null) {
+            System.out.println("Sala não encontrada.");
+            return;
+        }
+
+        LocalDateTime dataHora = lerDataHora("Data e hora (dd/MM/aaaa HH:mm): ");
+        double preco = lerDouble("Preço do ingresso (0 para o padrão de R$ 30,00): ");
+
+        Sessao sessao;
+        if (preco <= 0) {
+            sessao = new Sessao(filme, sala, dataHora);
+        } else {
+            sessao = new Sessao(filme, sala, dataHora, preco);
+        }
+
+        cinema.cadastrarSessao(sessao);
+        System.out.println("Sessão " + sessao.getId() + " cadastrada com sucesso!");
+    }
+
+    private static void cadastrarCliente() {
+        System.out.println("--Cadastro de Cliente--");
+        String nome = lerTexto("Nome: ");
+        String cpf = lerTexto("CPF: ");
+        String telefone = lerTexto("Telefone (Enter para pular): ");
+        String estudante = lerTexto("É estudante? (S/N): ");
+
+        Cliente cliente;
+        if (estudante.equalsIgnoreCase("S")) {
+            String instituicao = lerTexto("Instituição de ensino: ");
+            if (telefone.isEmpty()) {
+                cliente = new ClienteEstudante(nome, cpf, instituicao);
+            } else {
+                cliente = new ClienteEstudante(nome, cpf, telefone, instituicao);
+            }
+        } else {
+            if (telefone.isEmpty()) {
+                cliente = new Cliente(nome, cpf);
+            } else {
+                cliente = new Cliente(nome, cpf, telefone);
+            }
+        }
+
+        cinema.cadastrarCliente(cliente);
+        System.out.println(cliente.getTipo() + " cadastrado com sucesso!");
+    }
+
     private static String lerTexto(String mensagem) {
         System.out.print(mensagem);
         return scanner.nextLine().trim();
@@ -113,6 +189,28 @@ public class Main {
                 return Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
                 System.out.println("Valor inválido. Digite um número inteiro.");
+            }
+        }
+    }
+
+    private static double lerDouble(String mensagem) {
+        while (true) {
+            String entrada = lerTexto(mensagem).replace(",", ".");
+            try {
+                return Double.parseDouble(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Digite um número.");
+            }
+        }
+    }
+
+    private static LocalDateTime lerDataHora(String mensagem) {
+        while (true) {
+            String entrada = lerTexto(mensagem);
+            try {
+                return LocalDateTime.parse(entrada, formatoData);
+            } catch (DateTimeParseException e) {
+                System.out.println("Data inválida. Use o formato dd/MM/aaaa HH:mm.");
             }
         }
     }
