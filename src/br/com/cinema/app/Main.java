@@ -48,6 +48,12 @@ public class Main {
                 case 8:
                     cinema.listarClientes();
                     break;
+                case 9:
+                    buscarFilme();
+                    break;
+                case 10:
+                    buscarCliente();
+                    break;
                 case 0:
                     System.out.println("Encerrando o sistema...");
                     break;
@@ -175,6 +181,28 @@ public class Main {
 
         cinema.cadastrarCliente(cliente);
         System.out.println(cliente.getTipo() + " cadastrado com sucesso!");
+    }
+
+    private static void buscarFilme() {
+        System.out.println("--Busca de Filme--");
+        Filme filme = cinema.buscarFilme(lerTexto("Título (ou parte dele): "));
+        if (filme == null) {
+            System.out.println("Nenhum filme encontrado.");
+            return;
+        }
+        System.out.println(filme);
+        System.out.println("Sessões deste filme:");
+        cinema.listarSessoes(filme);
+    }
+
+    private static void buscarCliente() {
+        System.out.println("--Busca de Cliente--");
+        Cliente cliente = cinema.buscarCliente(lerTexto("CPF: "));
+        if (cliente == null) {
+            System.out.println("Cliente não encontrado.");
+            return;
+        }
+        System.out.println(cliente);
     }
 
     private static String lerTexto(String mensagem) {

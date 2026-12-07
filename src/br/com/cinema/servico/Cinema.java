@@ -4,6 +4,7 @@ import br.com.cinema.modelo.Cliente;
 import br.com.cinema.modelo.Filme;
 import br.com.cinema.modelo.Sala;
 import br.com.cinema.modelo.Sessao;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,6 +109,19 @@ public class Cinema {
         }
         for (Sessao sessao : sessoes) {
             System.out.println(sessao);
+        }
+    }
+
+    public void listarSessoes(Filme filme) {
+        boolean encontrou = false;
+        for (Sessao sessao : sessoes) {
+            if (sessao.getFilme() == filme) {
+                System.out.println(sessao);
+                encontrou = true;
+            }
+        }
+        if (!encontrou) {
+            System.out.println("Nenhuma sessão cadastrada para este filme.");
         }
     }
 
