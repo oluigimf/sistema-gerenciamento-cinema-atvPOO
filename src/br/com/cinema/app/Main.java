@@ -22,6 +22,8 @@ public class Main {
     private static DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public static void main(String[] args) {
+        carregarDadosIniciais();
+
         int opcao;
         do {
             exibirMenu();
@@ -254,6 +256,27 @@ public class Main {
             System.out.println("Venda realizada com sucesso!");
             ingresso.exibirComprovante();
         }
+    }
+
+    private static void carregarDadosIniciais() {
+        Filme filme1 = new Filme("Interestelar", "Ficção científica", 169, "10 anos");
+        Filme filme2 = new Filme("Divertida Mente 2", "Animação", 96, "Livre");
+        Filme filme3 = new Filme("Ainda Estou Aqui", 137);
+        cinema.cadastrarFilme(filme1);
+        cinema.cadastrarFilme(filme2);
+        cinema.cadastrarFilme(filme3);
+
+        Sala sala1 = new Sala(1);
+        Sala sala2 = new Sala(2, 4, 6);
+        cinema.cadastrarSala(sala1);
+        cinema.cadastrarSala(sala2);
+
+        cinema.cadastrarSessao(new Sessao(filme1, sala1, LocalDateTime.of(2026, 12, 10, 19, 30), 32.0));
+        cinema.cadastrarSessao(new Sessao(filme2, sala2, LocalDateTime.of(2026, 12, 10, 15, 0)));
+        cinema.cadastrarSessao(new Sessao(filme3, sala1, LocalDateTime.of(2026, 12, 11, 20, 0), 28.0));
+
+        cinema.cadastrarCliente(new Cliente("Ana Souza", "111.111.111-11", "(48) 99999-1111"));
+        cinema.cadastrarCliente(new ClienteEstudante("Bruno Lima", "222.222.222-22", "IFSC"));
     }
 
     private static String lerTexto(String mensagem) {
