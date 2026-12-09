@@ -3,8 +3,12 @@ package br.com.cinema.app;
 import br.com.cinema.modelo.Cliente;
 import br.com.cinema.modelo.ClienteEstudante;
 import br.com.cinema.modelo.Filme;
+import br.com.cinema.modelo.Ingresso;
 import br.com.cinema.modelo.Sala;
 import br.com.cinema.modelo.Sessao;
+import br.com.cinema.pagamento.FormaPagamento;
+import br.com.cinema.pagamento.PagamentoCartao;
+import br.com.cinema.pagamento.PagamentoPix;
 import br.com.cinema.servico.Cinema;
 
 import java.time.LocalDateTime;
@@ -54,11 +58,17 @@ public class Main {
                 case 10:
                     buscarCliente();
                     break;
+                case 11:
+                    venderIngresso();
+                    break;
+                case 12:
+                    cinema.listarIngressos();
+                    break;
                 case 0:
                     System.out.println("Encerrando o sistema...");
                     break;
                 default:
-                    System.out.println("Opção inválida ou ainda em desenvolvimento.");
+                    System.out.println("Opção inválida.");
             }
         } while (opcao != 0);
 
@@ -203,6 +213,47 @@ public class Main {
             return;
         }
         System.out.println(cliente);
+    }
+
+    private static void venderIngresso() {
+        System.out.println("--Venda de Ingresso--");
+        cinema.listarSessoes();
+        Sessao sessao = cinema.buscarSessao(lerInteiro("Número da sessão: "));
+        if (sessao == null) {
+            System.out.println("Sessão não encontrada.");
+            return;
+        }
+        if (sessao.getAssentosDisponiveis() == 0) {
+            System.out.println("Sessão esgotada.");
+            return;
+        }
+
+        Cliente cliente = cinema.buscarCliente(lerTexto("CPF do cliente: "));
+        if (cliente == null) {
+            System.out.println("Cliente não encontrado. Cadastre o cliente antes da compra.");
+            return;
+        }
+
+        sessao.exibirMapaAssentos();
+        String codigoAssento = lerTexto("Assento escolhido (ex.: B3): ");
+
+        System.out.println("Forma de pagamento: 1 - Pix (5% de desconto) | 2 - Cartão");
+        int opcaoPagamento = lerInteiro("Opção: ");
+        FormaPagamento formaPagamento;
+        if (opcaoPagamento == 1) {
+            formaPagamento = new PagamentoPix();
+        } else if (opcaoPagamento == 2) {
+            formaPagamento = new PagamentoCartao();
+        } else {
+            System.out.println("Forma de pagamento inválida. Venda cancelada.");
+            return;
+        }
+
+        Ingresso ingresso = cinema.venderIngresso(sessao, cliente, codigoAssento, formaPagamento);
+        if (ingresso != null) {
+            System.out.println("Venda realizada com sucesso!");
+            ingresso.exibirComprovante();
+        }
     }
 
     private static String lerTexto(String mensagem) {

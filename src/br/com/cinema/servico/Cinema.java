@@ -1,9 +1,12 @@
 package br.com.cinema.servico;
 
+import br.com.cinema.modelo.Assento;
 import br.com.cinema.modelo.Cliente;
 import br.com.cinema.modelo.Filme;
+import br.com.cinema.modelo.Ingresso;
 import br.com.cinema.modelo.Sala;
 import br.com.cinema.modelo.Sessao;
+import br.com.cinema.pagamento.FormaPagamento;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,12 +18,14 @@ public class Cinema {
     private List<Sala> salas;
     private List<Sessao> sessoes;
     private List<Cliente> clientes;
+    private List<Ingresso> ingressos;
 
     private Cinema() {
         filmes = new ArrayList<>();
         salas = new ArrayList<>();
         sessoes = new ArrayList<>();
         clientes = new ArrayList<>();
+        ingressos = new ArrayList<>();
     }
 
     public static Cinema getInstancia() {
@@ -133,5 +138,35 @@ public class Cinema {
         for (Cliente cliente : clientes) {
             System.out.println(cliente);
         }
+    }
+
+    public Ingresso venderIngresso(Sessao sessao, Cliente cliente, String codigoAssento, FormaPagamento formaPagamento) {
+        Assento assento = sessao.getSala().buscarAssento(codigoAssento);
+        if (assento == null) {
+            System.out.println("Assento inexistente nesta sala.");
+            return null;
+        }
+        if (sessao.isAssentoOcupado(assento)) {
+            System.out.println("O assento " + assento.getCodigo() + " já está ocupado.");
+            return null;
+        }
+
+        Ingresso ingresso = new Ingresso(sessao, assento, cliente, formaPagamento);
+        sessao.adicionarIngresso(ingresso);
+        ingressos.add(ingresso);
+        return ingresso;
+    }
+
+    public void listarIngressos() {
+        if (ingressos.isEmpty()) {
+            System.out.println("Nenhum ingresso vendido.");
+            return;
+        }
+        double total = 0;
+        for (Ingresso ingresso : ingressos) {
+            System.out.println(ingresso);
+            total += ingresso.getValorPago();
+        }
+        System.out.printf("Total arrecadado: R$ %.2f%n", total);
     }
 }
