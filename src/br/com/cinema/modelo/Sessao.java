@@ -2,6 +2,8 @@ package br.com.cinema.modelo;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Sessao {
     public static final double PRECO_PADRAO = 30.0;
@@ -13,6 +15,7 @@ public class Sessao {
     private Sala sala;
     private LocalDateTime dataHora;
     private double preco;
+    private List<Ingresso> ingressos;
 
     public Sessao(Filme filme, Sala sala, LocalDateTime dataHora, double preco) {
         this.id = proximoId++;
@@ -21,6 +24,7 @@ public class Sessao {
         this.dataHora = dataHora;
         this.preco = PRECO_PADRAO;
         setPreco(preco);
+        this.ingressos = new ArrayList<>();
     }
 
     public Sessao(Filme filme, Sala sala, LocalDateTime dataHora) {
@@ -59,9 +63,42 @@ public class Sessao {
         this.preco = preco;
     }
 
+    public void adicionarIngresso(Ingresso ingresso) {
+        ingressos.add(ingresso);
+    }
+
+    public boolean isAssentoOcupado(Assento assento) {
+        for (Ingresso ingresso : ingressos) {
+            if (ingresso.getAssento() == assento) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int getAssentosDisponiveis() {
+        return sala.getCapacidade() - ingressos.size();
+    }
+
+    public void exibirMapaAssentos() {
+        System.out.println("Mapa de assentos da sessão " + id + " (XX = ocupado):");
+        for (int i = 0; i < sala.getFileiras(); i++) {
+            char fileira = (char) ('A' + i);
+            for (int j = 1; j <= sala.getAssentosPorFileira(); j++) {
+                Assento assento = sala.buscarAssento(fileira, j);
+                if (isAssentoOcupado(assento)) {
+                    System.out.print("[ XX]");
+                } else {
+                    System.out.printf("[%3s]", assento.getCodigo());
+                }
+            }
+            System.out.println();
+        }
+    }
+
     @Override
     public String toString() {
         return "Sessão " + id + " | " + filme.getTitulo() + " | Sala " + sala.getNumero() + " | " + getDataHoraFormatada()
-                + " | R$ " + String.format("%.2f", preco);
+                + " | R$ " + String.format("%.2f", preco) + " | Assentos livres: " + getAssentosDisponiveis();
     }
 }
