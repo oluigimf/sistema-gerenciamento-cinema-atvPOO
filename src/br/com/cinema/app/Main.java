@@ -125,7 +125,7 @@ public class Main {
             return;
         }
 
-        String resposta = lerTexto("Usar o tamanho padrão (5 fileiras x 8 assentos)? (S/N): ");
+        String resposta = lerSimNao("Usar o tamanho padrão (5 fileiras x 8 assentos)? (S/N): ");
         Sala sala;
         if (resposta.equalsIgnoreCase("S")) {
             sala = new Sala(numero);
@@ -207,7 +207,12 @@ public class Main {
 
     private static void buscarFilme() {
         System.out.println("--Busca de Filme--");
-        Filme filme = cinema.buscarFilme(lerTexto("Título (ou parte dele): "));
+        String titulo = lerTexto("Título (ou parte dele, Enter para listar todos): ");
+        if (titulo.isEmpty()) {
+            cinema.listarFilmes();
+            return;
+        }
+        Filme filme = cinema.buscarFilme(titulo);
         if (filme == null) {
             System.out.println("Nenhum filme encontrado.");
             return;
@@ -294,6 +299,16 @@ public class Main {
         return scanner.nextLine().trim();
     }
 
+    private static String lerSimNao(String mensagem) {
+        while (true) {
+            String resposta = lerTexto(mensagem);
+            if (resposta.equalsIgnoreCase("S") || resposta.equalsIgnoreCase("N")) {
+                return resposta;
+            }
+            System.out.println("Resposta inválida. Digite S ou N.");
+        }
+    }
+
     private static int lerInteiro(String mensagem) {
         while (true) {
             String entrada = lerTexto(mensagem);
@@ -320,7 +335,12 @@ public class Main {
         while (true) {
             String entrada = lerTexto(mensagem);
             try {
-                return LocalDateTime.parse(entrada, formatoData);
+                LocalDateTime dataHora = LocalDateTime.parse(entrada, formatoData);
+                if (dataHora.isBefore(LocalDateTime.now())) {
+                    System.out.println("A data e a hora da sessão não podem estar no passado.");
+                } else {
+                    return dataHora;
+                }
             } catch (DateTimeParseException e) {
                 System.out.println("Data inválida. Use o formato dd/MM/aaaa HH:mm.");
             }
