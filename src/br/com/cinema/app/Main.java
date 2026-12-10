@@ -120,6 +120,11 @@ public class Main {
     private static void cadastrarSala() {
         System.out.println("--Cadastro de Sala--");
         int numero = lerInteiro("Número da sala: ");
+        if (cinema.buscarSala(numero) != null) {
+            System.out.println("Já existe uma sala com este número.");
+            return;
+        }
+
         String resposta = lerTexto("Usar o tamanho padrão (5 fileiras x 8 assentos)? (S/N): ");
         Sala sala;
         if (resposta.equalsIgnoreCase("S")) {
@@ -172,6 +177,11 @@ public class Main {
         System.out.println("--Cadastro de Cliente--");
         String nome = lerTexto("Nome: ");
         String cpf = lerTexto("CPF: ");
+        if (cinema.buscarCliente(cpf) != null) {
+            System.out.println("Já existe um cliente com este CPF.");
+            return;
+        }
+
         String telefone = lerTexto("Telefone (Enter para pular): ");
         String estudante = lerTexto("É estudante? (S/N): ");
 
